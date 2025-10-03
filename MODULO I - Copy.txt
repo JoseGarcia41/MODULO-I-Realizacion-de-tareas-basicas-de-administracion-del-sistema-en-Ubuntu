@@ -1,0 +1,237 @@
+MODULO I - Realización de tareas básicas de administración del sistema.txt
+
+
+=========================================================================================================================
+
+Comandos usados practica 1 (Instalacion del Sistema Operativo Ubuntu)
+
+=========================================================================================================================
+
+Esta practica no contiene comandos ya que trata sobre la instalacion del sistema operativo dentro de nuestro hipervisor.
+
+
+PERO ALGUNOS COMMANDO BASICOS SON:
+
+Comandos Basicos
+pwd : muestra la ruta en que nos encontramos
+ls : lista los archivos y carpetas en el directorio actual
+cd : cambia de directorio
+cd .. : retrocede un directorio
+cd - : regresa al directorio que estaba anteriormente
+touch : crea un archivo de texto
+nano : sirve para editar un archivo de texto
+cat : muestra el texto de un archivo
+tac : muestra el texto de un archivo pero al reverso
+head : para ver las primeras 10 lineas de un archivo de texto
+head -n : para ver X cantidad de lineas de archivo de texto
+mkdir : utilizado para crear una carpeta/directorio
+mv : para mover un archivo y cambiar el nombre 
+cp : para copiar un archivo
+rm : para eliminar un archivo
+rmdir : para eliminar un directorio vacio
+rm -r : para eliminar un directorio que tenga archivos dentro
+sudo : para ejecutar comando con habilidad de super usuario
+man : muestra el manual de un comando
+man -k : busca comandos con palabras clave en el manual
+
+
+
+=========================================================================================================================
+
+Comandos usados practica 2 (Configuracion de parametros de red en Ubuntu)
+
+=========================================================================================================================
+
+-Ver informacion basica sobre la red , digase interfaces-
+
+
+ifconfig
+ip address
+ip a
+nmcli device status
+nmcli general status
+ip -brief address
+
+
+-Cambiar ip y mascara de la interfaz-
+
+
+sudo ifconfig enp0s3 192.168.55.12/24 (para agregar una ip)
+sudo ifconfig enp0s3 0.0.0.0 (para eliminar a direccion ip)
+
+sudo nano /etc/netplan/01-network-manager-all-yaml (para entrar a un editor de nano y editar informacion sobre la interfaz ya sea añadir una o borrarla)
+
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+   enp0s3:
+     addresses:
+       - 192.168.56.12/24
+     routes:
+       - to: default
+         via: 192.168.56.1
+
+Esta es la edicion que debemos escribir en nano para asignar una ip , en el caso de querer borrala pues simplemente se borra la informacion por debajo de la linea renderer
+
+sudo netplan apply (para aplicar los cambios mediante en editor de nano netplan)
+sudo chmod 700 /etc/netplan/01-network-manager-all-yaml (para asignarle los permisos a la ruta , por si nos da error a la hora de aplicar los cambios)
+
+
+-Configurar DHCP en nuestra interfaz-
+
+
+sudo nano /etc/netplan/99_config.yaml (para entrar a un editor de nano y poder configurar DHCP en nuestra interfaz de red)
+
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+   enp0s3:
+     dhcp4: true
+
+Esta es la edicion que debemos escribir en nano para configurar DHCP.
+
+sudo netplan apply (para volver a aplicar los cambios)
+sudo chmod 700 /etc/netplan/99_config.yaml (para asignarle los permisos a la ruta , por si nos da error a la hora de aplicar los cambios)
+
+
+-Configurar DNS en nuestra interfaz-
+
+
+sudo nano /etc/resolv.conf (para configurar los DNS , en este caso de google)
+
+nameserver 8.8.8.8
+nameserver 8.8.4.4
+
+Esta es la edicion que debemos escribir en nano para configurar los DNS
+
+cat /etc/resolv.conf (para ver el texto dentro de esta ruta y asi confirmar si realmente se aplicaron los cambios)
+ping -4 8.8.8.8 (para ejecutar un ping a el DNS de google y comprobar si se configuro correctamente el DNS)
+ping google.com (para ejecutar un ping a el DNS de google y comprobar si se configuro correctamente el DNS)
+
+=========================================================================================================================
+
+Comandos usados practica 3 (Gestion de Usuarios y grupos en Ubuntu)
+
+=========================================================================================================================
+
+
+-Agregar o eliminar un nuevo usuario en Ubuntu-
+
+
+sudo adduser miguel (para añadir un usuario llamado miguel)
+sudo useradd miguel (para añadir un usuario llamado miguel)
+sudo deluser miguel (para eliminar al usuario miguel)
+sudo userdel miguel (para eliminar al usuario miguel)
+su - miguel (para iniciar session con el usuario miguel)
+sudo -i -u miguel (para iniciar session al usuario miguel , pero no con su clave , sino con la clave de sudo)
+
+
+-Crear un nuevo grupo en Ubuntu-
+
+
+sudo addgroup guest (para crear un nuevo grupo llamado guest)
+sudo groupadd guest (para crear un nuevo grupo llamado guest)
+
+
+-Como agregar un usuario a un grupo-
+
+
+sudo usermod -aG sudo miguel (para agregar al usuario miguel , al grupo de sudoer)
+getent group sudo (para comprobar los integrantes del grupo sudo)
+sudo usermod -aG guest miguel (para agregar al usuario miguel , al grupo de guest)
+getent group guest (para comprobar los integrantes del grupo sudo)
+
+
+-Eliminacion de usuarios , grupos y usuarios de grupos en especifico-
+
+
+sudo deluser miguel (para eliminar al usuario miguel)
+sudo userdel miguel (para eliminar al usuario miguel)
+sudo delgroup guest (para eliminar al grupo guest)
+sudo groupdel guest (para eliminar al grupo guest)
+sudo gpasswd -d miguel sudo (para eliminar a miguel del grupo sudo)
+sudo gpasswd -d miguel guest (para eliminar a miguel del grupo guest)
+cat /etc/passwd (para ver todos los usuarios existentes en el sistema)
+cat -d: -f1 /etc/passwd (para ver solo el nombre de usuario)
+who , w , users (para ver usuarios actualmente conectados)
+
+
+=========================================================================================================================
+
+Comandos usados practica 4 (Gestion de Permiso de archivos en Ubuntu)
+
+=========================================================================================================================
+
+
+-Creacion de carpeta , archivo de texto y editar texto-
+
+
+mkdir materia (para crear un directorio llamado materia)
+mkdir -p /ruta1/ruta2/ruta3 (para crear un directorio en una ruta especifica)
+mkdir dir{1..5} (para crear un directorio anidado)
+mkdir dir1 , dir2 , dir3 (para crear varios directorios a la vez)
+cd materia (para entrar a la carpeta materia)
+touch estudiante.txt (para crear un archivo de texto llamado estudiante.txt)
+echo "Hola mundo" > estudiantes.txt (crear un archivo de texto llamado estudiante.txt)
+echo "Otra línea" >> estudiantes.txt (para crear un archivo de texto con contenido)
+vi estudiantes.txt (para crear un archivo de texto y editarlo en el proceso , o para entrar a un archivo de texto ya creado y asi editarlo)
+nano estudiantes.txt (para crear un archivo de texto y editarlo en el proceso , o para entrar a un archivo de texto ya creado y asi editarlo)
+vim estudiante.txt (para crear un archivo de texto y editarlo en el proceso , o para entrar a un archivo de texto ya creado y asi editarlo)
+
+
+-Ver informacion sobre nuestro archivo de texto-
+
+
+cat estudiante.txt (para ver el contenido del archivo.txt)
+less estudiante.txt (Muestra el contenido completo)
+head estudiante.txt (para navegar dentro del archivo.txt)
+tail estudiante.txt (para ver las primeras 10 lineas del archivo.txt)
+wc -1 estudiante.txt (para ver las ultimas 10 lineas del archivo.txt)
+
+
+-Modificar los permisos de los archivos o carpetas -
+
+r (permiso de lectura , valor 4)
+w (permiso de escritura , valor 2)
+x (permiso de ejecucuon , valor 1)
+sudo chmod 700 estudiante.txt (para asignarle todos los permisos del archivo al usuario principal)
+sudo chmod 070 estudiante.txt (para asignarle todos los permisos del archivo al grupo principal)
+sudo chmod 007 estudiantes.txt (para asignarle todos los permisos del archivo a los demas usuarios)
+sudo chmod 777 estudiantes.txt (para asignarle todos los permisos del archivo a todos en general)
+ls -l (para ver los permisos)
+sudo chown miguel estudiante.txt (para cambiar el dueño de un archivo, en este caso miguel seria el dueño)
+sudo chgrp guest estudiante.txt (para cambiar el grupo dueño de un archivo, en este caso el grupo guest seria el dueño)
+
+
+-Mover o copiar archivos entre carpetas-
+
+
+cp materia/estudiante.txt materia2 (para hacer una copia del archivo estudiante.txt y que la copia se refleje en la carpeta materia2)
+ls materia2 (para ver el contenido de la carpeta y confirmar se creo la copia)
+cp archivo1.txt archivo2.txt materia/estudiante.txt materia2 (para copiar varios archivos desde la carperta materia hacia la carpeta materia2)
+cp -r materia /home/jose20250755/escritorio/ (para hacer una copia de una carpeta completa a una ruta en especifico)
+mv archivo.txt /ruta/destino/ (para mover un archivo a una ruta en especifico)
+mv archivo1.txt archivo2.txt /ruta/destino/ (para mover varios archivos a una ruta en especifico)
+mc carpeta1 /ruta/destino/ (para mover una carpeta entera a una ruta en especifico)
+
+
+-Eliminar archivos o carpetas-
+
+rm archivo.txt (para eliminar un archivo de texto)
+rm -r carpeta1 (para eliminar un directorio)
+rmdir (para eliminar un directorio vacio)
+
+
+
+
+Jose Miguel Garcia Baez 20250755
+
+
+
+
+ 
+
+
+
